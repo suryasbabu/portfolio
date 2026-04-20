@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SURYA 😈 | CSE Engineer & AI Innovator 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Fira+Code:wght@300;400;500&family=Barlow:wght@300;400;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080008;
+    --surface: #100010;
+    --surface2: #1a0a1a;
+    --fire: #ff2200;
+    --ember: #ff6600;
+    --gold: #ffaa00;
+    --smoke: #3d1a3d;
+    --text: #f5e6e6;
+    --muted: #7a5a6a;
+    --border: rgba(255,34,0,0.18);
+    --glow-fire: 0 0 40px rgba(255,34,0,0.3);
+    --glow-ember: 0 0 40px rgba(255,102,0,0.25);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  #cursor {
+    width: 14px; height: 14px;
+    background: var(--fire); border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width 0.2s, height 0.2s;
+    box-shadow: 0 0 14px 4px rgba(255,34,0,0.7);
+    mix-blend-mode: screen;
+  }
+  #cursor-ring {
+    width: 40px; height: 40px;
+    border: 1.5px solid rgba(255,102,0,0.6);
+    border-radius: 50%;
+    position: fixed; pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width 0.3s, height 0.3s;
+  }
+
+  /* BACKGROUND */
+  #hell-canvas { position: fixed; inset: 0; z-index: 0; pointer-events: none; opacity: 0.55; }
+  #particles   { position: fixed; inset: 0; z-index: 1; pointer-events: none; }
+  .spark {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(circle, #ffdd00 0%, #ff4400 60%, transparent 100%);
+    pointer-events: none;
+    animation: rise linear infinite;
+  }
+  @keyframes rise {
+    0%   { transform: translateY(0) scale(1); opacity: 0.9; }
+    100% { transform: translateY(-100vh) translateX(var(--drift)) scale(0.2); opacity: 0; }
+  }
+
+  body::after {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      repeating-linear-gradient(170deg, rgba(255,34,0,0.02) 0px, transparent 1px, transparent 60px),
+      repeating-linear-gradient(10deg,  rgba(255,102,0,0.015) 0px, transparent 1px, transparent 80px);
+    pointer-events: none; z-index: 0;
+  }
+
+  /* PROGRESS */
+  #progress {
+    position: fixed; top: 0; left: 0; height: 3px; z-index: 2000;
+    background: linear-gradient(90deg, var(--fire), var(--ember), var(--gold));
+    box-shadow: 0 0 12px rgba(255,102,0,0.8);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    padding: 18px 60px; display: flex; justify-content: space-between; align-items: center;
+    background: rgba(8,0,8,0.85); backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.6rem; letter-spacing: 4px;
+    color: var(--fire); text-decoration: none;
+    text-shadow: 0 0 20px rgba(255,34,0,0.6);
+  }
+  .nav-logo span { color: var(--gold); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.82rem;
+    font-family: 'Fira Code', monospace; letter-spacing: 2px; text-transform: uppercase;
+    transition: color 0.3s; position: relative;
+  }
+  .nav-links a::after {
+    content:''; position:absolute; bottom:-4px; left:0; width:0; height:1px;
+    background: linear-gradient(90deg, var(--fire), var(--gold)); transition: width 0.3s;
+  }
+  .nav-links a:hover { color: var(--ember); }
+  .nav-links a:hover::after { width: 100%; }
+  .nav-cta {
+    padding: 8px 22px !important; border: 1px solid var(--fire) !important;
+    color: var(--fire) !important; background: rgba(255,34,0,0.06) !important;
+    transition: background 0.3s, box-shadow 0.3s !important;
+  }
+  .nav-cta:hover { background: rgba(255,34,0,0.18) !important; box-shadow: 0 0 20px rgba(255,34,0,0.3) !important; }
+  .nav-cta::after { display: none !important; }
+
+  /* SCROLL DOTS */
+  .scroll-indicator {
+    position: fixed; right: 24px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 12px; z-index: 100;
+  }
+  .scroll-dot {
+    width: 4px; height: 4px; border-radius: 50%;
+    background: var(--smoke); cursor: pointer; transition: all 0.3s;
+  }
+  .scroll-dot.active {
+    background: var(--fire); height: 28px; border-radius: 2px;
+    box-shadow: 0 0 10px rgba(255,34,0,0.6);
+  }
+
+  /* HERO */
+  #hero {
+    min-height: 100vh; display: flex; align-items: center;
+    padding: 120px 60px 80px; position: relative; z-index: 2; overflow: hidden;
+  }
+  .hero-content { max-width: 860px; }
+  .hero-tag {
+    font-family: 'Fira Code', monospace; font-size: 0.78rem; color: var(--ember);
+    letter-spacing: 4px; margin-bottom: 20px;
+    display: flex; align-items: center; gap: 12px;
+    opacity: 0; animation: fadeUp 0.8s 0.3s forwards;
+  }
+  .hero-name {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(4.5rem, 11vw, 10rem); line-height: 0.9; letter-spacing: 4px;
+    opacity: 0; animation: fadeUp 0.8s 0.5s forwards;
+  }
+  .hero-name .solid { color: var(--text); }
+  .hero-name .fire-text {
+    background: linear-gradient(180deg, var(--gold) 0%, var(--ember) 40%, var(--fire) 80%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    filter: drop-shadow(0 0 20px rgba(255,102,0,0.6));
+    animation: flicker 3s ease-in-out infinite;
+  }
+  @keyframes flicker {
+    0%,100%{ filter: drop-shadow(0 0 20px rgba(255,102,0,0.6)); }
+    25%    { filter: drop-shadow(0 0 30px rgba(255,34,0,0.9)); }
+    50%    { filter: drop-shadow(0 0 16px rgba(255,170,0,0.5)); }
+    75%    { filter: drop-shadow(0 0 28px rgba(255,68,0,0.8)); }
+  }
+  .hero-subtitle {
+    font-size: clamp(0.95rem, 2vw, 1.2rem); color: #a07080;
+    margin-top: 20px; line-height: 1.7; max-width: 580px;
+    opacity: 0; animation: fadeUp 0.8s 0.7s forwards;
+  }
+  .hero-subtitle strong { color: var(--text); }
+  .hero-actions {
+    display: flex; gap: 20px; margin-top: 44px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.8s 0.9s forwards;
+  }
+  .btn-primary {
+    padding: 14px 34px;
+    background: linear-gradient(135deg, var(--fire), var(--ember));
+    color: #fff; font-weight: 900; font-family: 'Barlow', sans-serif;
+    font-size: 0.88rem; letter-spacing: 2px; text-transform: uppercase;
+    border: none; cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 10px;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: transform 0.2s, box-shadow 0.3s;
+    box-shadow: 0 4px 20px rgba(255,34,0,0.4);
+  }
+  .btn-primary:hover { transform: translateY(-3px); box-shadow: 0 10px 40px rgba(255,102,0,0.6); }
+  .btn-secondary {
+    padding: 14px 34px; background: transparent; color: var(--text);
+    font-weight: 700; font-family: 'Barlow', sans-serif;
+    font-size: 0.88rem; letter-spacing: 2px; text-transform: uppercase;
+    border: 1px solid rgba(255,34,0,0.3); cursor: pointer; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 10px;
+    transition: border-color 0.3s, color 0.3s, transform 0.2s;
+  }
+  .btn-secondary:hover { border-color: var(--ember); color: var(--ember); transform: translateY(-3px); }
+  .hero-stats {
+    display: flex; gap: 48px; margin-top: 64px; flex-wrap: wrap;
+    opacity: 0; animation: fadeUp 0.8s 1.1s forwards;
+  }
+  .stat { display: flex; flex-direction: column; }
+  .stat-num {
+    font-family: 'Bebas Neue', sans-serif; font-size: 2.8rem; line-height: 1;
+    background: linear-gradient(180deg, var(--gold), var(--fire));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .stat-label { font-size: 0.72rem; color: var(--muted); letter-spacing: 2px; margin-top: 4px; text-transform: uppercase; }
+  .stat-divider { width: 1px; background: var(--border); align-self: stretch; }
+
+  .hero-chips {
+    position: absolute; right: 60px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 12px;
+    opacity: 0; animation: fadeLeft 1s 1.3s forwards;
+  }
+  .chip {
+    padding: 10px 16px; background: rgba(26,10,26,0.9);
+    border: 1px solid var(--border); font-family: 'Fira Code', monospace;
+    font-size: 0.73rem; color: var(--muted);
+    display: flex; align-items: center; gap: 10px;
+    transition: border-color 0.3s, transform 0.3s, color 0.3s;
+  }
+  .chip:hover { border-color: var(--fire); transform: translateX(-8px); color: var(--text); }
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+  @keyframes fadeLeft { from{opacity:0;transform:translate(30px,-50%)} to{opacity:1;transform:translate(0,-50%)} }
+
+  /* STRIPE */
+  .stripe {
+    height: 3px; position: relative; z-index: 2;
+    background: linear-gradient(90deg, transparent, var(--fire), var(--ember), var(--gold), var(--ember), var(--fire), transparent);
+    opacity: 0.55;
+  }
+
+  /* SECTIONS */
+  section { padding: 100px 60px; position: relative; z-index: 2; }
+  .section-label {
+    font-family: 'Fira Code', monospace; font-size: 0.72rem; color: var(--fire);
+    letter-spacing: 4px; margin-bottom: 14px;
+    display: flex; align-items: center; gap: 12px; text-transform: uppercase;
+  }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+  .section-title {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem); line-height: 1; margin-bottom: 60px; letter-spacing: 2px;
+  }
+  .fire-accent {
+    background: linear-gradient(135deg, var(--gold), var(--fire));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+
+  /* ABOUT */
+  #about { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .about-text p { color: #907080; line-height: 1.9; margin-bottom: 18px; font-size: 1rem; }
+  .about-text p strong { color: var(--text); }
+  .devil-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 14px; background: rgba(255,34,0,0.08);
+    border: 1px solid rgba(255,34,0,0.3); margin-bottom: 24px;
+    font-family: 'Fira Code', monospace; font-size: 0.75rem; color: var(--ember); letter-spacing: 2px;
+  }
+  .code-block {
+    background: #060006; border: 1px solid var(--border);
+    padding: 28px; font-family: 'Fira Code', monospace; font-size: 0.81rem; line-height: 1.9;
+    position: relative; overflow: hidden;
+  }
+  .code-block::before {
+    content:''; position:absolute; top:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--fire), var(--ember), var(--gold));
+  }
+  .code-header {
+    display:flex; align-items:center; gap:8px;
+    margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border);
+  }
+  .code-dot { width:10px; height:10px; border-radius:50%; }
+  .code-filename { color:var(--muted); margin-left:8px; font-size:0.73rem; }
+  .kw{color:#ff4444}.fn{color:var(--ember)}.str{color:var(--gold)}.cm{color:#4a2a3a}.num{color:#ff8866}.var{color:var(--text)}
+
+  /* SKILLS */
+  .skills-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 22px; }
+  .skill-card {
+    background: var(--surface); border: 1px solid var(--border);
+    padding: 28px; position: relative; overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; cursor: default;
+  }
+  .skill-card::before {
+    content:''; position:absolute; bottom:0; left:0; right:0; height:2px;
+    background: linear-gradient(90deg, var(--fire), var(--ember));
+    transform: scaleX(0); transform-origin: left; transition: transform 0.4s;
+  }
+  .skill-card:hover { transform: translateY(-6px); border-color: rgba(255,34,0,0.4); box-shadow: 0 16px 50px rgba(0,0,0,0.6), var(--glow-fire); }
+  .skill-card:hover::before { transform: scaleX(1); }
+  .skill-card-icon { font-size: 2.2rem; margin-bottom: 14px; }
+  .skill-card-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; letter-spacing: 1px; text-transform: uppercase; }
+  .skill-card-desc { font-size: 0.82rem; color: var(--muted); line-height: 1.7; }
+  .skill-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+  .tag {
+    padding: 4px 10px; background: rgba(255,34,0,0.07);
+    border: 1px solid rgba(255,34,0,0.25);
+    font-family: 'Fira Code', monospace; font-size: 0.68rem; color: var(--ember); letter-spacing: 1px;
+  }
+
+  /* PROJECTS */
+  #projects { background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+  .projects-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 26px; }
+  .project-card {
+    background: var(--bg); border: 1px solid var(--border); overflow: hidden;
+    transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s; position: relative;
+  }
+  .project-card:hover { transform: translateY(-8px); border-color: rgba(255,102,0,0.5); box-shadow: 0 24px 60px rgba(0,0,0,0.7), var(--glow-ember); }
+  .project-banner {
+    height: 170px; display: flex; align-items: center; justify-content: center;
+    font-size: 4rem; position: relative; overflow: hidden;
+  }
+  .project-body { padding: 22px; }
+  .project-number { font-family: 'Fira Code', monospace; font-size: 0.68rem; color: var(--fire); margin-bottom: 8px; letter-spacing: 3px; }
+  .project-title { font-size: 1rem; font-weight: 700; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+  .project-desc { font-size: 0.81rem; color: var(--muted); line-height: 1.7; margin-bottom: 18px; }
+  .project-link {
+    font-family: 'Fira Code', monospace; font-size: 0.72rem; color: var(--ember);
+    text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+    transition: gap 0.2s, color 0.2s;
+  }
+  .project-link:hover { gap: 12px; color: var(--gold); }
+
+  /* TIMELINE */
+  .timeline { position: relative; padding-left: 44px; }
+  .timeline::before {
+    content:''; position:absolute; left:0; top:0; bottom:0; width:2px;
+    background: linear-gradient(to bottom, var(--fire), var(--ember), var(--smoke), transparent);
+  }
+  .timeline-item {
+    position: relative; margin-bottom: 52px;
+    opacity: 0; transform: translateX(-20px); transition: opacity 0.6s, transform 0.6s;
+  }
+  .timeline-item.visible { opacity: 1; transform: none; }
+  .timeline-dot {
+    position: absolute; left: -51px; top: 6px;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--fire);
+    box-shadow: 0 0 16px rgba(255,34,0,0.6);
+  }
+  .timeline-date { font-family:'Fira Code',monospace; font-size:0.73rem; color:var(--fire); letter-spacing:3px; margin-bottom:8px; text-transform:uppercase; }
+  .timeline-title { font-size:1.05rem; font-weight:700; margin-bottom:6px; text-transform:uppercase; letter-spacing:1px; }
+  .timeline-org { font-size:0.85rem; color:var(--ember); margin-bottom:10px; }
+  .timeline-desc { font-size:0.84rem; color:var(--muted); line-height:1.8; }
+
+  /* CONTACT */
+  #contact { background: var(--surface); border-top: 1px solid var(--border); }
+  .contact-wrapper { display: grid; grid-template-columns: 1fr 1fr; gap: 80px; align-items: start; }
+  .contact-info h3 {
+    font-family: 'Bebas Neue', sans-serif; font-size: 2rem; letter-spacing: 2px; margin-bottom: 14px;
+    background: linear-gradient(135deg, var(--text), var(--ember));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .contact-info p { color: var(--muted); line-height: 1.8; margin-bottom: 30px; }
+  .contact-links { display: flex; flex-direction: column; gap: 12px; }
+  .contact-link {
+    display: flex; align-items: center; gap: 14px; color: var(--muted);
+    text-decoration: none; font-size: 0.88rem; padding: 14px;
+    border: 1px solid var(--border); transition: all 0.3s;
+  }
+  .contact-link:hover { color: var(--ember); border-color: rgba(255,102,0,0.4); background: rgba(255,34,0,0.05); transform: translateX(6px); }
+  .contact-link-icon { font-size: 1.2rem; }
+  .contact-form { display: flex; flex-direction: column; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 7px; }
+  .form-group label { font-size:0.72rem; letter-spacing:3px; color:var(--muted); font-family:'Fira Code',monospace; text-transform:uppercase; }
+  .form-group input, .form-group textarea {
+    background: var(--bg); border: 1px solid var(--border);
+    color: var(--text); padding: 13px 16px;
+    font-family: 'Barlow', sans-serif; font-size: 0.9rem; outline: none;
+    transition: border-color 0.3s, box-shadow 0.3s; resize: none;
+  }
+  .form-group input:focus, .form-group textarea:focus { border-color: var(--fire); box-shadow: 0 0 18px rgba(255,34,0,0.15); }
+  .form-group textarea { height: 130px; }
+  .form-submit {
+    padding: 15px 34px; border: none; cursor: pointer;
+    background: linear-gradient(135deg, var(--fire), var(--ember));
+    color: #fff; font-weight: 900; font-family: 'Barlow', sans-serif;
+    font-size: 0.88rem; letter-spacing: 3px; text-transform: uppercase;
+    clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px));
+    transition: transform 0.2s, box-shadow 0.3s; align-self: flex-start;
+  }
+  .form-submit:hover { transform: translateY(-3px); box-shadow: 0 10px 36px rgba(255,34,0,0.5); }
+
+  /* FOOTER */
+  footer {
+    padding: 36px 60px; border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: 'Fira Code', monospace; font-size: 0.73rem; color: var(--muted);
+    position: relative; z-index: 2;
+  }
+  .footer-logo {
+    font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 3px;
+    color: var(--fire); text-shadow: 0 0 14px rgba(255,34,0,0.5);
+  }
+
+  /* TOAST */
+  .toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(80px);
+    background: var(--surface2); border: 1px solid rgba(255,34,0,0.4);
+    color: var(--text); padding: 14px 24px;
+    font-family: 'Fira Code', monospace; font-size: 0.8rem;
+    z-index: 9999; transition: transform 0.4s;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  /* TYPEWRITER */
+  .typewriter { border-right: 2px solid var(--fire); padding-right: 3px; animation: blink 0.8s step-end infinite; }
+  @keyframes blink { 0%,100%{border-color:var(--fire)} 50%{border-color:transparent} }
+
+  /* MOBILE */
+  @media(max-width:900px){
+    nav { padding: 16px 20px; }
+    .nav-links { display: none; }
+    section { padding: 70px 22px; }
+    #hero { padding: 100px 22px 60px; }
+    .hero-chips { display: none; }
+    .about-grid, .contact-wrapper { grid-template-columns: 1fr; gap: 40px; }
+    footer { flex-direction: column; gap: 14px; text-align: center; }
+    .hero-stats { gap: 24px; }
+    .stat-divider { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="hell-canvas"></canvas>
+<div id="particles"></div>
+<div id="progress"></div>
+<div id="cursor"></div>
+<div id="cursor-ring"></div>
+
+<div class="scroll-indicator">
+  <div class="scroll-dot active" data-section="hero"       onclick="goTo('hero')"></div>
+  <div class="scroll-dot"        data-section="about"      onclick="goTo('about')"></div>
+  <div class="scroll-dot"        data-section="skills"     onclick="goTo('skills')"></div>
+  <div class="scroll-dot"        data-section="projects"   onclick="goTo('projects')"></div>
+  <div class="scroll-dot"        data-section="experience" onclick="goTo('experience')"></div>
+  <div class="scroll-dot"        data-section="contact"    onclick="goTo('contact')"></div>
+</div>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">😈 <span>SU</span>RYA</a>
+  <ul class="nav-links">
+    <li><a href="#about">about</a></li>
+    <li><a href="#skills">skills</a></li>
+    <li><a href="#projects">projects</a></li>
+    <li><a href="#experience">journey</a></li>
+    <li><a href="#contact" class="nav-cta">hire me 🔥</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-content">
+    <div class="hero-tag">😈 &nbsp; PORTFOLIO 2026 — UNLEASHED</div>
+    <h1 class="hero-name">
+      <span class="solid">SURYA</span><br>
+      <span class="fire-text">IGNITES</span><br>
+      <span class="solid">THE CODE</span>
+    </h1>
+    <p class="hero-subtitle">
+      <strong>CSE Engineer @ Manav Rachna International Institute</strong> — Forging
+      <strong>AI/ML systems</strong>, <strong>embedded hardware</strong>, and
+      <strong>blazing web experiences</strong> that leave a permanent mark.
+      <span class="typewriter" id="typewriter"></span>
+    </p>
+    <div class="hero-actions">
+      <a href="#projects" class="btn-primary">🔥 See My Work</a>
+      <a href="#contact"  class="btn-secondary">Get In Touch →</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><span class="stat-num">5+</span><span class="stat-label">Languages</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">10+</span><span class="stat-label">Projects</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">2</span><span class="stat-label">HW Platforms</span></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><span class="stat-num">∞</span><span class="stat-label">Ambition</span></div>
+    </div>
+  </div>
+  <div class="hero-chips">
+    <div class="chip"><span class="chip-dot" style="background:var(--fire)"></span>Python 3.12</div>
+    <div class="chip"><span class="chip-dot" style="background:var(--ember)"></span>TensorFlow / PyTorch</div>
+    <div class="chip"><span class="chip-dot" style="background:var(--gold)"></span>JavaScript ES2025</div>
+    <div class="chip"><span class="chip-dot" style="background:#cc44ff"></span>Arduino / Raspberry Pi</div>
+    <div class="chip"><span class="chip-dot" style="background:#ff4477"></span>HTML5 + CSS3</div>
+    <div class="chip"><span class="chip-dot" style="background:#44ffaa"></span>Machine Learning</div>
+  </div>
+</section>
+
+<div class="stripe"></div>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="section-label">02 — About Me</div>
+  <h2 class="section-title">ENGINEER.<br><span class="fire-accent">DEVIL IN THE DETAILS.</span></h2>
+  <div class="about-grid">
+    <div class="about-text">
+      <div class="devil-badge">😈 STATUS: BUILDING THE FUTURE — 2026</div>
+      <p>I'm <strong>Surya</strong>, a Computer Science Engineering student at <strong>Manav Rachna International Institute of Research and Studies</strong> — a powerhouse of research and innovation. I don't just write code. I forge solutions.</p>
+      <p>My obsession? <strong>Machine Learning</strong>. Training models that think, predict, and adapt to the world. I work with raw data, sculpt it into features, and ignite it into intelligent systems that solve real problems.</p>
+      <p>But I don't stop at screens. With <strong>Arduino</strong> and <strong>Raspberry Pi</strong>, I bridge the digital and physical — sensors pulse, actuators respond, and microcontrollers execute in real time. I build things that move, measure, and matter.</p>
+      <p>Full-stack web development rounds the arsenal — I craft the interfaces that bring all these systems to life. <strong>Front to back, silicon to cloud.</strong> That's my playground.</p>
+    </div>
+    <div>
+      <div class="code-block">
+        <div class="code-header">
+          <div class="code-dot" style="background:#ff4444"></div>
+          <div class="code-dot" style="background:#ff9f43"></div>
+          <div class="code-dot" style="background:#ffd700"></div>
+          <span class="code-filename">surya.devilish.py</span>
+        </div>
+<span class="kw">class</span> <span class="fn">Surya</span>(<span class="var">DevilEngineer</span>):<br>
+&nbsp;&nbsp;<span class="fn">name</span>       = <span class="str">"Surya"</span><br>
+&nbsp;&nbsp;<span class="fn">university</span> = <span class="str">"MRIIRS, Faridabad"</span><br>
+&nbsp;&nbsp;<span class="fn">year</span>       = <span class="num">2026</span><br>
+<br>
+&nbsp;&nbsp;<span class="fn">weapons</span> = [<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"Python"</span>, <span class="str">"JavaScript"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"HTML5"</span>, <span class="str">"CSS3"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"Machine Learning"</span>,<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="str">"Arduino"</span>, <span class="str">"Raspberry Pi"</span><br>
+&nbsp;&nbsp;]<br>
+<br>
+&nbsp;&nbsp;<span class="kw">def</span> <span class="fn">build</span>(<span class="var">self</span>, <span class="var">idea</span>):<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># No half measures 😈</span><br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">while not</span> <span class="var">idea</span>.<span class="fn">is_perfect</span>():<br>
+&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="var">idea</span> = <span class="var">self</span>.<span class="fn">iterate</span>(<span class="var">idea</span>)<br>
+&nbsp;&nbsp;&nbsp;&nbsp;<span class="kw">return</span> <span class="var">idea</span><br>
+<br>
+&nbsp;&nbsp;<span class="fn">status</span>  = <span class="str">"on_fire_🔥"</span><br>
+&nbsp;&nbsp;<span class="fn">vibe</span>    = <span class="str">"devilishly_good_2026"</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="stripe"></div>
+
+<!-- SKILLS -->
+<section id="skills">
+  <div class="section-label">03 — Technical Arsenal</div>
+  <h2 class="section-title">WEAPONS OF<br><span class="fire-accent">MASS CREATION</span></h2>
+  <div class="skills-grid">
+    <div class="skill-card">
+      <div class="skill-card-icon">🧠</div>
+      <div class="skill-card-title">Machine Learning & AI</div>
+      <div class="skill-card-desc">Building and training neural networks, classification models, regression algorithms, and end-to-end data pipelines. From raw data to deployed intelligence that makes decisions.</div>
+      <div class="skill-tags"><span class="tag">TensorFlow</span><span class="tag">scikit-learn</span><span class="tag">NumPy</span><span class="tag">Pandas</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-icon">🐍</div>
+      <div class="skill-card-title">Python Engineering</div>
+      <div class="skill-card-desc">Surgical Python for automation, data analysis, backend APIs, and AI systems. Clean, modular, dangerously efficient code — from rapid prototypes to production-ready solutions.</div>
+      <div class="skill-tags"><span class="tag">Python 3</span><span class="tag">Flask</span><span class="tag">Automation</span><span class="tag">OOP</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-icon">🌐</div>
+      <div class="skill-card-title">Web Development</div>
+      <div class="skill-card-desc">End-to-end web sorcery — semantic HTML5, expressive CSS3 animations, dynamic JavaScript. Responsive, performant, visually stunning interfaces built entirely from scratch.</div>
+      <div class="skill-tags"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JavaScript</span><span class="tag">Responsive</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-icon">⚡</div>
+      <div class="skill-card-title">Arduino & Embedded</div>
+      <div class="skill-card-desc">Breathing intelligence into silicon. Designing Arduino systems for real-time sensing, actuation, and control — from breadboard chaos to polished, production-ready embedded solutions.</div>
+      <div class="skill-tags"><span class="tag">Arduino</span><span class="tag">C/C++</span><span class="tag">Sensors</span><span class="tag">IoT</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-icon">🥧</div>
+      <div class="skill-card-title">Raspberry Pi & Linux</div>
+      <div class="skill-card-desc">Deploying AI pipelines, computer vision, and home automation servers on Raspberry Pi. Comfortable in the Linux terminal — where the real engineering power lives.</div>
+      <div class="skill-tags"><span class="tag">Raspberry Pi</span><span class="tag">Linux</span><span class="tag">GPIO</span><span class="tag">OpenCV</span></div>
+    </div>
+    <div class="skill-card">
+      <div class="skill-card-icon">🔬</div>
+      <div class="skill-card-title">Research & Problem Solving</div>
+      <div class="skill-card-desc">Trained at MRIIRS to deconstruct complex engineering problems, design rigorous experiments, and deliver data-driven conclusions. Algorithms and DSA are second nature.</div>
+      <div class="skill-tags"><span class="tag">DSA</span><span class="tag">Algorithms</span><span class="tag">Git</span><span class="tag">Research</span></div>
+    </div>
+  </div>
+</section>
+
+<div class="stripe"></div>
+
+<!-- PROJECTS -->
+<section id="projects">
+  <div class="section-label">04 — Featured Work</div>
+  <h2 class="section-title">PROJECTS THAT<br><span class="fire-accent">BURN BRIGHT</span></h2>
+  <div class="projects-grid">
+
+    <div class="project-card">
+      <div class="project-banner" style="background:linear-gradient(135deg,#120008,#2a0020);">
+        <span>🤖</span>
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 55% 40%,rgba(255,34,0,0.15),transparent 60%)"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-number">// PROJECT 001</div>
+        <div class="project-title">Smart Face Recognition Attendance</div>
+        <div class="project-desc">ML-powered attendance system on Raspberry Pi using OpenCV deep learning — replacing roll calls with real-time computer vision. Zero manual errors, instant results.</div>
+        <div class="skill-tags" style="margin-bottom:14px"><span class="tag">Python</span><span class="tag">OpenCV</span><span class="tag">RPi</span><span class="tag">ML</span></div>
+        <a href="#" class="project-link">View Details →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-banner" style="background:linear-gradient(135deg,#0a0800,#200f00);">
+        <span>🌡️</span>
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 40% 60%,rgba(255,102,0,0.15),transparent 60%)"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-number">// PROJECT 002</div>
+        <div class="project-title">IoT Environmental Monitor</div>
+        <div class="project-desc">Arduino + Raspberry Pi sensor network streaming temperature, humidity, and air quality to a live web dashboard in real time. The blueprint for smart buildings.</div>
+        <div class="skill-tags" style="margin-bottom:14px"><span class="tag">Arduino</span><span class="tag">JavaScript</span><span class="tag">IoT</span><span class="tag">Sensors</span></div>
+        <a href="#" class="project-link">View Details →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-banner" style="background:linear-gradient(135deg,#0a0600,#1a0a00);">
+        <span>📊</span>
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,170,0,0.12),transparent 60%)"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-number">// PROJECT 003</div>
+        <div class="project-title">ML Predictive Analytics Engine</div>
+        <div class="project-desc">End-to-end ML pipeline — feature engineering, ensemble model training, and actionable predictions on real-world classification datasets that matter.</div>
+        <div class="skill-tags" style="margin-bottom:14px"><span class="tag">Python</span><span class="tag">scikit-learn</span><span class="tag">Pandas</span><span class="tag">Matplotlib</span></div>
+        <a href="#" class="project-link">View Details →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-banner" style="background:linear-gradient(135deg,#080008,#1a0020);">
+        <span>🌍</span>
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 40% 50%,rgba(200,50,255,0.1),transparent 60%)"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-number">// PROJECT 004</div>
+        <div class="project-title">This Portfolio — 2026</div>
+        <div class="project-desc">Devilishly crafted with animated fire canvas, ember particles, custom cursor, typewriter effects, and scroll-driven animations. Pure HTML/CSS/JS — zero frameworks.</div>
+        <div class="skill-tags" style="margin-bottom:14px"><span class="tag">HTML5</span><span class="tag">CSS3</span><span class="tag">JS</span><span class="tag">Canvas</span></div>
+        <a href="#" class="project-link">You're In It 😈 →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-banner" style="background:linear-gradient(135deg,#060a00,#0f1800);">
+        <span>🚗</span>
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 60% 40%,rgba(100,255,50,0.1),transparent 60%)"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-number">// PROJECT 005</div>
+        <div class="project-title">Arduino Line-Following Robot</div>
+        <div class="project-desc">Autonomous C++ robot with IR sensors and a PID control algorithm — tracks paths with precision. Built, wired, and tested from the ground up with zero compromise.</div>
+        <div class="skill-tags" style="margin-bottom:14px"><span class="tag">Arduino</span><span class="tag">C++</span><span class="tag">Robotics</span><span class="tag">PID</span></div>
+        <a href="#" class="project-link">View Details →</a>
+      </div>
+    </div>
+
+    <div class="project-card">
+      <div class="project-banner" style="background:linear-gradient(135deg,#0a0006,#180010);">
+        <span>💬</span>
+        <div style="position:absolute;inset:0;background:radial-gradient(circle at 50% 50%,rgba(255,50,100,0.1),transparent 60%)"></div>
+      </div>
+      <div class="project-body">
+        <div class="project-number">// PROJECT 006</div>
+        <div class="project-title">NLP Sentiment Analyzer</div>
+        <div class="project-desc">NLP application classifying text sentiment with trained ML models — live web interface for real-time analysis. Text has never felt so intensely understood.</div>
+        <div class="skill-tags" style="margin-bottom:14px"><span class="tag">Python</span><span class="tag">NLP</span><span class="tag">Flask</span><span class="tag">NLTK</span></div>
+        <a href="#" class="project-link">View Details →</a>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="stripe"></div>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-label">05 — Journey</div>
+  <h2 class="section-title">THE ROAD<br><span class="fire-accent">THROUGH HELL</span></h2>
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2022 — 2026</div>
+      <div class="timeline-title">B.Tech Computer Science Engineering</div>
+      <div class="timeline-org">Manav Rachna International Institute of Research and Studies, Faridabad</div>
+      <div class="timeline-desc">4-year engineering program with specialization in AI/ML. Coursework spans Data Structures, Algorithms, OS, DBMS, Computer Networks, Machine Learning, and Embedded Systems. Graduating 2026.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2024 — 2026</div>
+      <div class="timeline-title">Machine Learning Practitioner</div>
+      <div class="timeline-org">Self-Directed Research & Certification</div>
+      <div class="timeline-desc">Advanced training in supervised/unsupervised learning, neural architectures, and model deployment. Delivered 10+ ML projects on real-world datasets across healthcare, IoT, and NLP domains.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot"></div>
+      <div class="timeline-date">2024</div>
+      <div class="timeline-title">Hardware Engineering — Maker Space</div>
+      <div class="timeline-org">MRIIRS Innovation Lab</div>
+      <div class="timeline-desc">Prototyped embedded systems with Arduino and Raspberry Pi. Presented IoT project at inter-college technical symposium. Mastered sensor interfacing and real-time control architectures.</div>
+    </div>
+    <div class="timeline-item">
+      <div class="timeline-dot" style="border-color:var(--gold);box-shadow:0 0 16px rgba(255,170,0,0.6)"></div>
+      <div class="timeline-date">NOW — 2026</div>
+      <div class="timeline-title">🔥 Ready to Set the Industry Ablaze</div>
+      <div class="timeline-org">Open to Internships & Full-Time Roles</div>
+      <div class="timeline-desc">Actively seeking roles in AI/ML engineering, full-stack development, and embedded systems. Bringing skills, fire, and a relentless drive to build things that matter — class of 2026.</div>
+    </div>
+  </div>
+</section>
+
+<div class="stripe"></div>
+
+<!-- CONTACT -->
+<section id="contact">
+  <div class="section-label">06 — Get In Touch</div>
+  <h2 class="section-title">LET'S START<br><span class="fire-accent">A FIRE 🔥</span></h2>
+  <div class="contact-wrapper">
+    <div class="contact-info">
+      <h3>Open for Opportunities</h3>
+      <p>Internship, collaboration, research, or just geeking out over tech — my inbox is always hot. Reach out and let's build something that burns bright in 2026.</p>
+      <div class="contact-links">
+        <a href="mailto:surya@mriirs.edu.in" class="contact-link">
+          <span class="contact-link-icon">📧</span><span>surya@mriirs.edu.in</span>
+        </a>
+        <a href="https://linkedin.com" target="_blank" class="contact-link">
+          <span class="contact-link-icon">💼</span><span>linkedin.com/in/surya-cse</span>
+        </a>
+        <a href="https://github.com" target="_blank" class="contact-link">
+          <span class="contact-link-icon">😈</span><span>github.com/surya-builds</span>
+        </a>
+        <a href="#" class="contact-link">
+          <span class="contact-link-icon">📍</span><span>Faridabad / Gurugram, Haryana, India</span>
+        </a>
+      </div>
+    </div>
+    <div class="contact-form">
+      <div class="form-group">
+        <label>Your Name</label>
+        <input type="text" placeholder="Who dares to reach out?" id="fname">
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="your@email.com" id="femail">
+      </div>
+      <div class="form-group">
+        <label>Message</label>
+        <textarea placeholder="Tell me about your project, offer, or wild idea..." id="fmsg"></textarea>
+      </div>
+      <button class="form-submit" onclick="handleFormSubmit()">😈 SEND IT →</button>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span class="footer-logo">😈 SURYA // 2026</span>
+  <span>Forged with 🔥 at MRIIRS — Faridabad, India</span>
+  <span>console.log("The devil is in the details.");</span>
+</footer>
+
+<div class="toast" id="toast">
+  <span>😈</span> Message sent! Expect a fiery reply soon.
+</div>
+
+<script>
+/* CURSOR */
+const cursor=document.getElementById('cursor'),ring=document.getElementById('cursor-ring');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function ac(){
+  cursor.style.left=mx+'px';cursor.style.top=my+'px';
+  rx+=(mx-rx)*0.11;ry+=(my-ry)*0.11;
+  ring.style.left=rx+'px';ring.style.top=ry+'px';
+  requestAnimationFrame(ac);
+})();
+document.querySelectorAll('a,button,.skill-card,.project-card').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='22px';cursor.style.height='22px';ring.style.width='60px';ring.style.height='60px';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='14px';cursor.style.height='14px';ring.style.width='40px';ring.style.height='40px';});
+});
+
+/* FIRE CANVAS */
+(function(){
+  const canvas=document.getElementById('hell-canvas'),ctx=canvas.getContext('2d');
+  let W,H;
+  function resize(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+  resize();window.addEventListener('resize',resize);
+  const veins=Array.from({length:16},()=>({
+    x:Math.random()*1920,y:Math.random()*1080,
+    vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,
+    len:60+Math.random()*130,angle:Math.random()*Math.PI*2,
+    alpha:.03+Math.random()*.07,speed:.002+Math.random()*.003
+  }));
+  function draw(){
+    ctx.clearRect(0,0,W,H);
+    veins.forEach(v=>{
+      v.x+=v.vx;v.y+=v.vy;v.angle+=v.speed;
+      if(v.x<0||v.x>W)v.vx*=-1;if(v.y<0||v.y>H)v.vy*=-1;
+      const g=ctx.createLinearGradient(v.x,v.y,v.x+Math.cos(v.angle)*v.len,v.y+Math.sin(v.angle)*v.len);
+      g.addColorStop(0,'rgba(255,34,0,0)');
+      g.addColorStop(.5,`rgba(255,102,0,${v.alpha})`);
+      g.addColorStop(1,'rgba(255,170,0,0)');
+      ctx.beginPath();ctx.moveTo(v.x,v.y);
+      ctx.lineTo(v.x+Math.cos(v.angle)*v.len,v.y+Math.sin(v.angle)*v.len);
+      ctx.strokeStyle=g;ctx.lineWidth=1.5+Math.random()*2;ctx.stroke();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+})();
+
+/* EMBER PARTICLES */
+(function(){
+  const c=document.getElementById('particles');
+  function spawn(){
+    const s=document.createElement('div');
+    s.className='spark';
+    const sz=2+Math.random()*5;
+    s.style.cssText=`width:${sz}px;height:${sz}px;left:${Math.random()*100}%;bottom:-10px;--drift:${(Math.random()-.5)*120}px;animation-duration:${3+Math.random()*5}s;animation-delay:${Math.random()*2}s;`;
+    c.appendChild(s);setTimeout(()=>s.remove(),9000);
+  }
+  setInterval(spawn,220);
+  for(let i=0;i<25;i++)spawn();
+})();
+
+/* PROGRESS */
+const prog=document.getElementById('progress');
+window.addEventListener('scroll',()=>{
+  const p=window.scrollY/(document.body.scrollHeight-window.innerHeight);
+  prog.style.width=(p*100)+'%';
+});
+
+/* SCROLL DOTS */
+function goTo(id){document.getElementById(id).scrollIntoView({behavior:'smooth'});}
+const secs=['hero','about','skills','projects','experience','contact'];
+new IntersectionObserver(entries=>{
+  entries.forEach(e=>{
+    if(e.isIntersecting){
+      document.querySelectorAll('.scroll-dot').forEach(d=>d.classList.remove('active'));
+      const d=document.querySelector(`[data-section="${e.target.id}"]`);
+      if(d)d.classList.add('active');
+    }
+  });
+},{threshold:0.4}).observe&&secs.forEach(id=>{const el=document.getElementById(id);if(el)new IntersectionObserver(entries=>{entries.forEach(e=>{if(e.isIntersecting){document.querySelectorAll('.scroll-dot').forEach(d=>d.classList.remove('active'));const d=document.querySelector(`[data-section="${e.target.id}"]`);if(d)d.classList.add('active');}});},{threshold:0.4}).observe(el);});
+
+/* TIMELINE */
+const tlo=new IntersectionObserver(entries=>{
+  entries.forEach((e,i)=>{if(e.isIntersecting)setTimeout(()=>e.target.classList.add('visible'),i*160);});
+},{threshold:0.2});
+document.querySelectorAll('.timeline-item').forEach(el=>tlo.observe(el));
+
+/* TYPEWRITER */
+const phrases=['Building AI systems. 🧠','Programming hardware. ⚡','Crafting web fire. 🔥','Solving real problems. 😈'];
+let pi=0,ci=0,del=false;
+const tw=document.getElementById('typewriter');
+function typeLoop(){
+  const w=phrases[pi];
+  if(!del){tw.textContent=w.slice(0,ci++);if(ci>w.length){del=true;setTimeout(typeLoop,1800);return;}setTimeout(typeLoop,65);}
+  else{tw.textContent=w.slice(0,ci--);if(ci<0){del=false;pi=(pi+1)%phrases.length;ci=0;setTimeout(typeLoop,400);return;}setTimeout(typeLoop,38);}
+}
+setTimeout(typeLoop,2000);
+
+/* FORM */
+function handleFormSubmit(){
+  const n=document.getElementById('fname').value;
+  const e=document.getElementById('femail').value;
+  const m=document.getElementById('fmsg').value;
+  if(!n||!e||!m){alert('😈 Fill all fields first!');return;}
+  const t=document.getElementById('toast');
+  t.classList.add('show');setTimeout(()=>t.classList.remove('show'),4000);
+  document.getElementById('fname').value='';
+  document.getElementById('femail').value='';
+  document.getElementById('fmsg').value='';
+}
+</script>
+</body>
+</html>
